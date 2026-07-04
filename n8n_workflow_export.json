@@ -1,0 +1,68 @@
+{
+  "name": "BrightLane Meeting to Summary Deck POC",
+  "nodes": [
+    {
+      "name": "Google Drive Trigger",
+      "type": "googleDriveTrigger",
+      "notes": "Watch /intake for transcript or recording."
+    },
+    {
+      "name": "Validate Inputs",
+      "type": "code",
+      "notes": "Check meeting transcript, optional recording, and supporting docs."
+    },
+    {
+      "name": "Transcribe if Needed",
+      "type": "httpRequest",
+      "notes": "Call transcription API only if transcript is missing."
+    },
+    {
+      "name": "Generate Structured Summary",
+      "type": "openAi",
+      "notes": "Return strict JSON: summary, 3 objectives, 3 actions, next steps, risks, evidence."
+    },
+    {
+      "name": "Create Deck",
+      "type": "code",
+      "notes": "Render editable Google Slides or PPTX from JSON."
+    },
+    {
+      "name": "Save Outputs",
+      "type": "googleDrive",
+      "notes": "Save JSON, deck, and logs to output folder."
+    },
+    {
+      "name": "Slack Review Notification",
+      "type": "slack",
+      "notes": "Notify Marcus/Sarah that the draft package is ready."
+    },
+    {
+      "name": "Audit Log",
+      "type": "googleSheets",
+      "notes": "Append run_id, status, costs, reviewer, errors."
+    }
+  ],
+  "connections": {
+    "Google Drive Trigger": [
+      "Validate Inputs"
+    ],
+    "Validate Inputs": [
+      "Transcribe if Needed",
+      "Generate Structured Summary"
+    ],
+    "Transcribe if Needed": [
+      "Generate Structured Summary"
+    ],
+    "Generate Structured Summary": [
+      "Create Deck"
+    ],
+    "Create Deck": [
+      "Save Outputs"
+    ],
+    "Save Outputs": [
+      "Slack Review Notification",
+      "Audit Log"
+    ]
+  },
+  "human_review": "Mandatory before leadership distribution."
+}
